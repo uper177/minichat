@@ -8,8 +8,10 @@ import java.util.List;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, String> {
-    List<User> findByIsOnlineTrue();
-    List<User> findByIsBannedTrue();
-    boolean existsByUsernameAndIsOnlineTrue(String username);
-    boolean existsByUsernameAndIsBannedTrue(String username);
+    List<User> findByOnlineTrue();
+    List<User> findByBannedTrue();
+    boolean existsByUsername(String username);
+    boolean existsByUsernameAndOnlineTrue(String username);
+    boolean existsByUsernameAndBannedTrue(String username);
+    User findByUsername(String username);
 }

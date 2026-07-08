@@ -4,95 +4,156 @@
     <meta charset="UTF-8">
     <title>登录 - MiniChat</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .login-container {
-            background: white;
-            padding: 40px;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            width: 400px;
-            text-align: center;
-        }
-        h1 {
-            color: #333;
-            margin-bottom: 30px;
-            font-size: 28px;
-        }
-        .input-group {
-            margin-bottom: 20px;
-            text-align: left;
-        }
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #555;
-            font-weight: 500;
-        }
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 16px;
-            transition: border-color 0.3s;
-        }
-        input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-        button {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-        button:hover {
-            transform: translateY(-2px);
-        }
-        .error {
-            color: #e74c3c;
-            margin-bottom: 15px;
-            font-size: 14px;
-        }
-        .hint {
-            margin-top: 20px;
-            color: #888;
-            font-size: 14px;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .container { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); width: 420px; }
+        h1 { color: #333; margin-bottom: 30px; font-size: 28px; text-align: center; }
+        .tab-buttons { display: flex; margin-bottom: 30px; border-bottom: 2px solid #e0e0e0; }
+        .tab-btn { flex: 1; padding: 12px; background: none; border: none; font-size: 16px; cursor: pointer; color: #888; transition: all 0.3s; }
+        .tab-btn.active { color: #667eea; border-bottom: 2px solid #667eea; font-weight: bold; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #555; font-weight: 500; }
+        input { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px; transition: border-color 0.3s; }
+        input:focus { outline: none; border-color: #667eea; }
+        button { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: transform 0.2s; }
+        button:hover { transform: translateY(-2px); }
+        .error { color: #e74c3c; margin-bottom: 15px; font-size: 14px; text-align: center; }
+        .success { color: #27ae60; margin-bottom: 15px; font-size: 14px; text-align: center; }
+        .hint { margin-top: 20px; color: #888; font-size: 14px; text-align: center; }
+        .form-panel { display: none; }
+        .form-panel.active { display: block; }
     </style>
 </head>
 <body>
-    <div class="login-container">
+    <div class="container">
         <h1>📱 MiniChat</h1>
-        <div th:if="${error}" class="error">⚠️ [[${error}]]</div>
-        <form action="/login" method="post">
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="showTab('login')">登录</button>
+            <button class="tab-btn" onclick="showTab('register')">注册</button>
+        </div>
+        
+        <div id="login-panel" class="form-panel active">
+            <div id="login-error" class="error"></div>
             <div class="input-group">
-                <label for="username">用户名</label>
-                <input type="text" id="username" name="username" placeholder="请输入用户名" required>
+                <label for="login-username">用户名</label>
+                <input type="text" id="login-username" placeholder="请输入用户名">
             </div>
-            <button type="submit">登录</button>
-        </form>
-        <div class="hint">
-            <p>💡 使用 admin 登录可获得管理员权限</p>
-            <p>普通用户直接输入任意用户名即可</p>
+            <div class="input-group">
+                <label for="login-password">密码</label>
+                <input type="password" id="login-password" placeholder="请输入密码">
+            </div>
+            <button onclick="doLogin()">登录</button>
+            <div class="hint">
+                <p>管理员账号: admin / admin123</p>
+            </div>
+        </div>
+        
+        <div id="register-panel" class="form-panel">
+            <div id="register-error" class="error"></div>
+            <div id="register-success" class="success"></div>
+            <div class="input-group">
+                <label for="reg-username">用户名</label>
+                <input type="text" id="reg-username" placeholder="请输入用户名">
+            </div>
+            <div class="input-group">
+                <label for="reg-password">密码</label>
+                <input type="password" id="reg-password" placeholder="密码长度不少于6位">
+            </div>
+            <div class="input-group">
+                <label for="reg-confirm">确认密码</label>
+                <input type="password" id="reg-confirm" placeholder="请再次输入密码">
+            </div>
+            <button onclick="doRegister()">确认注册</button>
+            <div class="hint">
+                <p>已有账号? <a href="#" onclick="showTab('login'); return false;">返回登录</a></p>
+            </div>
         </div>
     </div>
+
+    <script>
+        function showTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tab + '-panel').classList.add('active');
+            document.getElementById(tab + '-error').textContent = '';
+            document.getElementById(tab + '-success')?.removeAttribute('style');
+        }
+
+        function doLogin() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            
+            if (!username || !password) {
+                document.getElementById('login-error').textContent = '请输入用户名和密码';
+                return;
+            }
+
+            fetch('/login', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = data.redirect + '?username=' + encodeURIComponent(username);
+                } else {
+                    document.getElementById('login-error').textContent = data.message;
+                }
+            })
+            .catch(err => {
+                document.getElementById('login-error').textContent = '网络错误，请重试';
+            });
+        }
+
+        function doRegister() {
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const confirm = document.getElementById('reg-confirm').value.trim();
+            
+            if (!username || !password || !confirm) {
+                document.getElementById('register-error').textContent = '请填写所有字段';
+                return;
+            }
+            if (password !== confirm) {
+                document.getElementById('register-error').textContent = '两次密码输入不一致';
+                return;
+            }
+            if (password.length < 6) {
+                document.getElementById('register-error').textContent = '密码长度不能少于6位';
+                return;
+            }
+
+            fetch('/register', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('register-success').textContent = '注册成功，请登录';
+                    document.getElementById('register-error').textContent = '';
+                    setTimeout(() => showTab('login'), 2000);
+                } else {
+                    document.getElementById('register-error').textContent = data.message;
+                    document.getElementById('register-success').textContent = '';
+                }
+            })
+            .catch(err => {
+                document.getElementById('register-error').textContent = '网络错误，请重试';
+            });
+        }
+
+        document.getElementById('login-password').addEventListener('keypress', e => {
+            if (e.key === 'Enter') doLogin();
+        });
+        document.getElementById('reg-confirm').addEventListener('keypress', e => {
+            if (e.key === 'Enter') doRegister();
+        });
+    </script>
 </body>
 </html>

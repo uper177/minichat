@@ -17,11 +17,20 @@ public class ChatMessage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
+    @Column(nullable = false, length = 50)
     private String type;
     
+    @Column(length = 50)
     private String sender;
     
+    @Column(length = 50)
     private String receiver;
+    
+    @Column(name = "group_id")
+    private Long groupId;
+    
+    @Column(length = 20)
+    private String msgType;
     
     @Column(columnDefinition = "TEXT")
     private String content;
@@ -31,7 +40,7 @@ public class ChatMessage {
     private String fileName;
     
     @Column(name = "is_image")
-    private boolean isImage;
+    private boolean image;
     
     @Column(name = "created_at")
     private LocalDateTime createdAt;

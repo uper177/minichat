@@ -1,12 +1,15 @@
 package com.example.minichat.controller;
 
 import com.example.minichat.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Controller
 public class ChatController {
@@ -18,42 +21,89 @@ public class ChatController {
     }
 
     @GetMapping("/")
+    public String index() {
+        return "login";
+    }
+
+    @GetMapping("/login")
     public String loginPage() {
         return "login";
     }
 
-    @PostMapping("/login")
-    public String login(@RequestParam String username, HttpSession session, Model model) {
-        if (userService.isBanned(username)) {
-            model.addAttribute("error", "该用户已被禁止登录");
-            return "login";
-        }
-        boolean success = userService.login(username, session.getId());
-        if (success) {
-            session.setAttribute("username", username);
-            session.setAttribute("isAdmin", "admin".equals(username));
-            return "redirect:/chat";
+    @PostMapping("/register")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> register(@RequestParam String username, @RequestParam String password) {
+        Map<String, Object> response = new HashMap<>();
+        String result = userService.register(username, password);
+        if ("SUCCESS".equals(result)) {
+            response.put("success", true);
         } else {
-            model.addAttribute("error", "用户已在线或用户名无效");
-            return "login";
+            response.put("success", false);
+            response.put("message", result);
         }
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/login")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> login(@RequestParam String username, @RequestParam String password,
+                                                      HttpServletRequest request) {
+        Map<String, Object> response = new HashMap<>();
+        String ipAddress = request.getRemoteAddr();
+        String result = userService.login(username, password, request.getSession().getId(), ipAddress);
+        
+        switch (result) {
+            case "LOGIN_OK":
+                request.getSession().setAttribute("username", username);
+                request.getSession().setAttribute("isAdmin", "admin".equals(username));
+                response.put("success", true);
+                response.put("redirect", "/chat");
+                break;
+            case "LOGIN_BANNED":
+                response.put("success", false);
+                response.put("message", "您的账号已被管理员禁止登录");
+                break;
+            case "LOGIN_ONLINE":
+                response.put("success", false);
+                response.put("message", "该用户已在线");
+                break;
+            default:
+                response.put("success", false);
+                response.put("message", "用户名或密码错误");
+        }
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/chat")
-    public String chat(HttpSession session, Model model) {
-        String username = (String) session.getAttribute("username");
-        if (username == null) {
-            return "redirect:/";
+    public String chat(HttpSession session, @RequestParam(required = false) String username, Model model) {
+        if (username != null) {
+            model.addAttribute("username", username);
+            model.addAttribute("isAdmin", "admin".equals(username));
+            return "chat";
         }
-        model.addAttribute("username", username);
+        String sessionUsername = (String) session.getAttribute("username");
+        if (sessionUsername == null) {
+            return "redirect:/login";
+        }
+        model.addAttribute("username", sessionUsername);
         model.addAttribute("isAdmin", session.getAttribute("isAdmin"));
         return "chat";
+    }
+
+    @GetMapping("/admin")
+    public String admin(HttpSession session, Model model) {
+        String username = (String) session.getAttribute("username");
+        if (username == null || !"admin".equals(username)) {
+            return "redirect:/login";
+        }
+        model.addAttribute("username", username);
+        return "admin";
     }
 
     @GetMapping("/logout")
     public String logout(HttpSession session) {
         userService.logout(session.getId());
         session.invalidate();
-        return "redirect:/";
+        return "redirect:/login";
     }
 }

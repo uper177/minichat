@@ -31,16 +31,16 @@ public class MessageService {
         messageRepository.save(message);
     }
 
-    public List<ChatMessage> loadMessages(String user1, String user2) {
+    public List<ChatMessage> loadPrivateMessages(String user1, String user2) {
         return messageRepository.findPrivateMessages(user1, user2);
     }
 
-    public void saveGroupMessage(ChatMessage message) {
-        messageRepository.save(message);
+    public List<ChatMessage> loadGroupMessages(Long groupId) {
+        return messageRepository.findGroupMessages(groupId);
     }
 
-    public List<ChatMessage> loadGroupMessages() {
-        return messageRepository.findGroupMessages();
+    public List<ChatMessage> getUserMessages(String username) {
+        return messageRepository.findUserMessages(username);
     }
 
     public String saveImage(byte[] imageData, String fileName) {
